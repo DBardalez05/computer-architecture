@@ -8,7 +8,10 @@ module instruction_decoder (
     output logic [2:0] funct3,
     output logic [6:0] funct7,
     output logic       alu_b_sel,
-    output logic [3:0] alu_op
+    output logic [3:0] alu_op,
+    output logic [1:0] alu_a_sel,
+    output logic [2:0] imm_sel,
+    output logic [1:0] wb_sel
 );
     // We will now extract the specific bits we need from the instruction
     assign opcode = instruction[6:0];
@@ -21,6 +24,10 @@ module instruction_decoder (
     always_comb begin
         alu_b_sel = 1'b0; // Make it default to using two registers
         alu_op = 4'b0000; // Make the alu operation default to ADD
+        alu_a_sel = 2'b00; // Make it default to rs1 as the first ALU operand
+        imm_sel = 3'b000; // Default it to I type format
+        wb_sel = 2'b00; // default this value towriteback the alu result
+
         case (opcode)
             7'b0110011: begin // R type
                  alu_b_sel = 1'b0;
@@ -102,6 +109,39 @@ module instruction_decoder (
                     alu_op = 4'b1001; // SLTIU
                  end
             end
+            // U type
+            7'b0110111: begin // LUI
+               alu_a_sel = 2'b10;
+               alu_b_sel = 1'b1;
+               imm_sel   = 3'b011;
+               alu_op    = 4'b0000;
+            end
+            7'b0010111: begin // AUIPC
+               alu_a_sel = 2'b01;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b011;
+               alu_op = 4'b0000;
+            end
+            7'b0000011: begin // I type (loading)
+               alu_a_sel = 2'b00;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b000;
+               alu_op = 4'b0000;
+               wb_sel = 2'b01;
+            end
+            7'b0100011: begin // S type (storing)
+               alu_a_sel = 2'b00;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b001;
+               alu_op = 4'b0000;
+            end
+            7'b1100011: begin // B type (branches)
+               alu_a_sel = 2'b01;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b010;
+               alu_op = 4'b0000;
+            end
+
         endcase
     end
 

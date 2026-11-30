@@ -34,30 +34,21 @@ module cpu (
     logic [6:0] funct7;
     logic alu_b_sel;
     logic [3:0] alu_op;
+    logic [1:0] alu_a_sel;
+    logic [2:0] imm_sel;
 
     // FSM signals
     logic reg_write_enable;
     logic alu_out_write_enable;
+    logic branch_taken;
+    logic [31:0] pc_plus_4;
 
     // Datapath signals
-    logic [1:0] alu_a_sel;
-    logic [2:0] imm_sel;
     logic [1:0] wb_sel;
     logic [31:0] alu_out;
     logic rs1_eq_rs2;
     logic rs1_lt_signed;
     logic rs1_lt_unsigned;
-
-
-    // Calculates teh address of the next instruction
-    assign next_pc = pc + 32'd4;
-
-    // Default control signals taht were set for arithmetic instructions
-    assign alu_a_sel = 2'b00;
-    assign imm_sel = 3'b000;
-    assign wb_sel = 2'b00;
-    assign dmem_wren = 1'b0;
-
 
     // Connect the program counter
     program_counter pc_module (
@@ -67,6 +58,11 @@ module cpu (
         .next_pc(next_pc),
         .pc(pc)
     );
+
+    // Calculates the address of the next instruction
+    assign pc_plus_4 = pc + 32'd4;
+    // Select branch if is taken if not just go to teh next sequential instruction
+    assign next_pc = branch_taken ? alu_out : pc_plus_4;
 
     memory #(
         .IMEM_INIT_FILE_PREFIX("Project1/arith_test")
@@ -104,8 +100,11 @@ module cpu (
         .rs2(rs2),
         .funct3(funct3),
         .funct7(funct7),
+        .alu_a_sel(alu_a_sel),
         .alu_b_sel(alu_b_sel),
-        .alu_op(alu_op)
+        .imm_sel(imm_sel),
+        .alu_op(alu_op),
+        .wb_sel(wb_sel)
     );
 
     // Connect the FSM
@@ -116,7 +115,13 @@ module cpu (
         .reg_write_enable(reg_write_enable),
         .ir_write_enable(ir_write_enable),
         .pc_write_enable(pc_write_enable),
-        .alu_out_write_enable(alu_out_write_enable)
+        .alu_out_write_enable(alu_out_write_enable),
+        .dmem_wren(dmem_wren),
+        .funct3(funct3),
+        .rs1_eq_rs2(rs1_eq_rs2),
+        .rs1_lt_signed(rs1_lt_signed),
+        .rs1_lt_unsigned(rs1_lt_unsigned),
+        .branch_taken(branch_taken)
     );
 
     // Connect datapath
@@ -124,7 +129,7 @@ module cpu (
         .clk(clk),
         .instruction(instruction),
         .pc(pc),
-        .pc_plus_4(next_pc),
+        .pc_plus_4(pc_plus_4),
         .alu_op(alu_op),
         .alu_a_sel(alu_a_sel),
         .alu_b_sel(alu_b_sel),
