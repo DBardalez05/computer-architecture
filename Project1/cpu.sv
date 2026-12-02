@@ -36,12 +36,15 @@ module cpu (
     logic [3:0] alu_op;
     logic [1:0] alu_a_sel;
     logic [2:0] imm_sel;
+    logic is_valid;
 
     // FSM signals
     logic reg_write_enable;
     logic alu_out_write_enable;
     logic branch_taken;
     logic [31:0] pc_plus_4;
+    logic jump_taken;
+    logic is_jalr;
 
     // Datapath signals
     logic [1:0] wb_sel;
@@ -61,8 +64,12 @@ module cpu (
 
     // Calculates the address of the next instruction
     assign pc_plus_4 = pc + 32'd4;
-    // Select branch if is taken if not just go to teh next sequential instruction
-    assign next_pc = branch_taken ? alu_out : pc_plus_4;
+    // Check if the isntruction is JAL or JALR
+    assign jump_taken = (opcode == 7'b1101111) || (opcode == 7'b1100111);
+    // Check specifically if it is JALR
+    assign is_jalr = (opcode == 7'b1100111);
+    // Here we use a nested ternary operator to clar lowest bit if it is jalr since we need an even value and then will check if a branch or jump has taken place
+    assign next_pc = (is_jalr ? {alu_out[31:1], 1'b0} : (branch_taken || jump_taken) ? alu_out : pc_plus_4);
 
     memory #(
         .IMEM_INIT_FILE_PREFIX("Project1/arith_test")
@@ -104,7 +111,8 @@ module cpu (
         .alu_b_sel(alu_b_sel),
         .imm_sel(imm_sel),
         .alu_op(alu_op),
-        .wb_sel(wb_sel)
+        .wb_sel(wb_sel),
+        .is_valid(is_valid)
     );
 
     // Connect the FSM
@@ -121,7 +129,8 @@ module cpu (
         .rs1_eq_rs2(rs1_eq_rs2),
         .rs1_lt_signed(rs1_lt_signed),
         .rs1_lt_unsigned(rs1_lt_unsigned),
-        .branch_taken(branch_taken)
+        .branch_taken(branch_taken),
+        .is_valid(is_valid)
     );
 
     // Connect datapath

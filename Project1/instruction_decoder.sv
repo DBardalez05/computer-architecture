@@ -11,7 +11,8 @@ module instruction_decoder (
     output logic [3:0] alu_op,
     output logic [1:0] alu_a_sel,
     output logic [2:0] imm_sel,
-    output logic [1:0] wb_sel
+    output logic [1:0] wb_sel,
+    output logic is_valid
 );
     // We will now extract the specific bits we need from the instruction
     assign opcode = instruction[6:0];
@@ -26,7 +27,8 @@ module instruction_decoder (
         alu_op = 4'b0000; // Make the alu operation default to ADD
         alu_a_sel = 2'b00; // Make it default to rs1 as the first ALU operand
         imm_sel = 3'b000; // Default it to I type format
-        wb_sel = 2'b00; // default this value towriteback the alu result
+        wb_sel = 2'b00; // Default this value towriteback the alu result
+        is_valid = 1'b1; // We will assume that the instruction provided is supported
 
         case (opcode)
             7'b0110011: begin // R type
@@ -140,6 +142,27 @@ module instruction_decoder (
                alu_b_sel = 1'b1;
                imm_sel = 3'b010;
                alu_op = 4'b0000;
+            end
+            7'b1101111: begin // J type (JAL)
+               alu_a_sel = 2'b01;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b100;
+               alu_op = 4'b0000;
+               wb_sel = 2'b10;
+            end
+            7'b1100111: begin // I type (JALR)
+               alu_a_sel = 2'b00;
+               alu_b_sel = 1'b1;
+               imm_sel = 3'b000;
+               alu_op = 4'b0000;
+               wb_sel = 2'b10;
+            end
+            7'b0001111: begin // FENCE
+               is_valid = (funct3 == 3'b000);
+            end
+
+            default: begin // unsupported opcode
+               is_valid = 1'b0;
             end
 
         endcase

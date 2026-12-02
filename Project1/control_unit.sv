@@ -6,6 +6,7 @@ module control_unit (
     input logic rs1_eq_rs2,
     input logic rs1_lt_signed,
     input logic rs1_lt_unsigned,
+    input logic is_valid,
     output logic reg_write_enable,
     output logic ir_write_enable,
     output logic pc_write_enable,
@@ -14,7 +15,7 @@ module control_unit (
     output logic branch_taken
 );
     // All the different states that state_t can be
-    typedef enum logic [2:0] {
+    typedef enum logic [3:0] {
         FETCH,
         FETCH_LATCH,
         DECODE,
@@ -22,7 +23,9 @@ module control_unit (
         WRITEBACK,
         MEM_READ,
         MEM_WRITE,
-        BRANCH
+        BRANCH,
+        FENCE,
+        HALT
     } state_t;
     // We keep track of the curent state we are in and that the state shoudl be on the next clock edge
     state_t state, next_state;
@@ -43,7 +46,17 @@ module control_unit (
         case (state)
             FETCH: next_state = FETCH_LATCH;
             FETCH_LATCH: next_state = DECODE;
-            DECODE: next_state = EXECUTE;
+            DECODE: begin
+                if (!is_valid) begin // halt
+                    next_state = HALT;
+                end
+                else if(opcode == 7'b0001111 && funct3 == 3'b000) begin // fence
+                    next_state = FENCE;
+                end
+                else begin
+                    next_state = EXECUTE;
+                end
+            end
             EXECUTE: begin
                 if (opcode == 7'b0000011) begin // Load
                     next_state = MEM_READ;
@@ -62,6 +75,8 @@ module control_unit (
             MEM_WRITE: next_state = FETCH;
             WRITEBACK: next_state = FETCH; 
             BRANCH: next_state = FETCH;
+            FENCE: next_state = FETCH;
+            HALT: next_state = HALT;
 
             default: next_state = FETCH;
         endcase
@@ -73,7 +88,7 @@ module control_unit (
     // Then we will only update the pc once the current instruction is finished
     // Storing the isntructions cna also finish in mem_write
     // Change PC when taking a branch
-    assign pc_write_enable = (state == WRITEBACK) || (state == MEM_WRITE) || (state == BRANCH);
+    assign pc_write_enable = (state == WRITEBACK) || (state == MEM_WRITE) || (state == BRANCH) || (state == FENCE);
     // Here we save teh result of the ALU calculation during the execute state  
     assign alu_out_write_enable = (state == EXECUTE);
     // Here we only allow for writing into memory during the mem_write state
