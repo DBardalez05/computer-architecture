@@ -1,4 +1,6 @@
-module cpu (
+module cpu #(
+        parameter IMEM_INIT_FILE_PREFIX = "Project1/arith_test"
+)(
     input logic clk,
     input logic reset
 );
@@ -72,7 +74,7 @@ module cpu (
     assign next_pc = (is_jalr ? {alu_out[31:1], 1'b0} : (branch_taken || jump_taken) ? alu_out : pc_plus_4);
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX("Project1/arith_test")
+        .IMEM_INIT_FILE_PREFIX(IMEM_INIT_FILE_PREFIX)
     ) mem (
         .clk(clk),
         .funct3(funct3),
