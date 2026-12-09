@@ -24,11 +24,11 @@ the onboard LEDs, an 8x8 RGB LED matrix and (soon) a UART.
 | `control_unit.sv` | FSM; one new output `dmem_rden` (1 during a load) | Project 1, comments tidied |
 | `instruction_decoder.sv` | Instruction -> control signals | Project 1, shortened (unused outputs removed) |
 | `program_counter.sv`, `instruction_register.sv`, `datapath.sv` | CPU parts | Project 1, unchanged |
-| `memory.sv` | Memory + LED PWM + millis/micros | provided file, shortened from 463 to 212 lines, same behavior |
+| `memory.sv` | Memory + LED PWM + millis/micros | Brad, unchanged |
 | `timer.sv` | Programmable timer | new |
 | `gpio.sv` | Button input, 8 output pins | new |
 | `led_matrix.sv` | 64-pixel picture memory for the WS2812B matrix | new |
-| `controller.sv`, `ws2812b.sv` | WS2812B sender | from MP3 (unused frame counter removed) |
+| `controller.sv`, `ws2812b.sv` | WS2812B sender | Brad's iceBlinkPico example (via MP3), unchanged |
 | `uart.sv` | Serial port | **placeholder, David** |
 
 ## How to run
@@ -119,11 +119,11 @@ USB-to-UART adapter (CP2102 / CH340); connect GND too, but not its VCC.
 | `uart_echo.s` | Sends back every byte received (first UART board test) | needs the UART |
 | `led_blink.s` | Project 1 color cycle (uses `millis`), good first board test | Project 1 |
 | `io_test.s` | Touches every peripheral, checked by `sim/tb_io.sv` | `make test` |
-| `rv32i_test.s`, `extra_test.s` | Project 1 tests, run again on the new soc | `make test` |
+| `brad/rv32i_test`, `extra_test.s` | Project 1 tests, run again on the new soc | `make test` |
 
-`rv32i_test.s` is Brad's test with two edits that keep the machine code
-identical: `0xA98` is written as `-1384`, and the three words the `blt` jumps
-over are written as `.word 0`. The assembler output for `rv32i_test.s`,
+Files from Brad (`memory.sv`, `controller.sv`, `ws2812b.sv`,
+`iceBlinkPico.pcf` and his test in `programs/brad/`) are kept exactly as given.
+Brad's test runs from his own hex files. Our assembler's output for
 `extra_test.s` and `led_blink.s` matches Project 1's hex files byte for byte.
 
 ## Tests
@@ -140,8 +140,8 @@ over are written as `.word 0`. The assembler output for `rv32i_test.s`,
 
 - Done: CPU split from memory, `dmem_rden`, address decoding, timer, GPIO,
   LED matrix, FPGA top level, assembler, programs, testbenches.
-  All simulations pass. The design builds for the FPGA: about 36% of the
-  logic, 22 of 30 RAM blocks, max frequency about 22 MHz (needs 12 MHz).
+  All simulations pass. The design builds for the FPGA: about 37% of the
+  logic, 22 of 30 RAM blocks, max frequency about 21 MHz (needs 12 MHz).
 - On the board: `matrix_demo.s` runs, and the button changes the color: the
   CPU, timer, LED matrix and button all work on the FPGA. The 8 GPIO output
   pins have not been checked (nothing is connected to them yet).

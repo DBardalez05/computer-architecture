@@ -1,5 +1,5 @@
     lui x1, 0xFEDCC         # pc = 0x1000, x1 = 0xFEDCC000
-    addi x1, x1, -1384      # pc = 0x1004, x1 = 0xFEDCBA98  (-1384 = 0xA98 as 12 bits)
+    addi x1, x1, 0xA98      # pc = 0x1004, x1 = 0xFEDCBA98
     srli x2, x1, 4          # pc = 0x1008, x2 = 0x0FEDCBA9
     srai x3, x1, 4          # pc = 0x100C, x3 = 0xFFEDCBA9
     xori x4, x3, -1         # pc = 0x1010, x4 = 0x00123456
@@ -18,9 +18,9 @@
     jal x16, -8             # pc = 0x1044, x16 = 0x00001048
     bltu x3, x4, 8          # pc = 0x1048
     blt x3, x4, 20          # pc = 0x104C
-    .word 0                 # pc = 0x1050  (skipped by blt)
-    .word 0                 # pc = 0x1054  (skipped by blt)
-    .word 0                 # pc = 0x1058  (skipped by blt)
+                            # pc = 0x1050
+                            # pc = 0x1054
+                            # pc = 0x1058
     jalr x14, 0(x13)        # pc = 0x105C, x14 = 0x00001060
     addi x17, x0, 0xC0      # pc = 0x1060, x17 = 0x000000C0
     sb x17, -4(x0)          # pc = 0x1064

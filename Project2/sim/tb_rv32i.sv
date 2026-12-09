@@ -1,4 +1,4 @@
-// tb_rv32i.sv - Brad's RV32I test (from Project 1) on the Project 2 soc.
+// tb_rv32i.sv - Brad's RV32I test (his hex files, unchanged) on the Project 2 soc.
 // Same checks as Project1/brad_test_tb.sv: if this passes, splitting the
 // memory out of the CPU did not break anything.
 
@@ -13,7 +13,7 @@ module tb_rv32i;
 
     always #5 clk = ~clk;
 
-    soc #(.PROGRAM("build/rv32i_test")) dut (
+    soc #(.PROGRAM("programs/brad/rv32i_test")) dut (
         .clk         (clk),
         .reset       (reset),
         .led         (),

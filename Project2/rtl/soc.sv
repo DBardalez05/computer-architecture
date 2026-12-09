@@ -81,6 +81,7 @@ module soc #(
         .imem_address  (imem_address),
         .imem_data_out (imem_data_out),
         .dmem_data_out (mem_data_out),
+        .reset         (),              // not used
         .led           (led),
         .red           (red),
         .green         (green),

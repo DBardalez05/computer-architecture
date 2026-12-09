@@ -3,7 +3,8 @@ module controller (
     input logic clk, 
     output logic load_sreg, 
     output logic transmit_pixel, 
-    output logic [5:0] pixel
+    output logic [5:0] pixel, 
+    output logic [4:0] frame
 );
 
     localparam TRANSMIT_FRAME       = 1'b0;
@@ -23,6 +24,7 @@ module controller (
     logic [2:0] next_transmit_phase;
 
     logic [5:0] pixel_counter = 6'd0;
+    logic [4:0] frame_counter = 5'd0;
     logic [8:0] transmit_counter = 9'd0;
     logic [19:0] idle_counter = 20'd0;
 
@@ -74,6 +76,12 @@ module controller (
     end
 
     always_ff @(negedge clk) begin
+        if (idle_done) begin
+            frame_counter <= frame_counter + 1;
+        end
+    end
+
+    always_ff @(negedge clk) begin
         if (transmit_phase == TRANSMIT_PIXEL) begin
             transmit_counter <= transmit_counter + 1;
         end
@@ -92,6 +100,7 @@ module controller (
     end
 
     assign pixel = pixel_counter;
+    assign frame = frame_counter;
 
     assign load_sreg = (transmit_phase == LOAD_SREG);
     assign transmit_pixel = (transmit_phase == TRANSMIT_PIXEL);
