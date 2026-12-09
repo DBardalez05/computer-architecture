@@ -38,7 +38,6 @@ module led_matrix (
 
     // ---------- Send the picture to the matrix (same as MP3) ----------
     logic [5:0]  pixel;             // pixel the controller is sending now
-    logic [4:0]  frame;             // unused
     logic        load_sreg;
     logic        transmit_pixel;
     logic        shift;
@@ -49,8 +48,7 @@ module led_matrix (
         .clk            (clk),
         .load_sreg      (load_sreg),
         .transmit_pixel (transmit_pixel),
-        .pixel          (pixel),
-        .frame          (frame)
+        .pixel          (pixel)
     );
 
     // Look up the color of the pixel being sent

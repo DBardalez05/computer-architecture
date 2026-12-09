@@ -37,10 +37,6 @@ module core (
 
     // Instruction decoder signals
     logic [6:0] opcode;
-    logic [4:0] rd;
-    logic [4:0] rs1;
-    logic [4:0] rs2;
-    logic [6:0] funct7;
     logic       alu_b_sel;
     logic [3:0] alu_op;
     logic [1:0] alu_a_sel;
@@ -95,11 +91,7 @@ module core (
     instruction_decoder decoder_module (
         .instruction (instruction),
         .opcode      (opcode),
-        .rd          (rd),
-        .rs1         (rs1),
-        .rs2         (rs2),
         .funct3      (funct3),
-        .funct7      (funct7),
         .alu_a_sel   (alu_a_sel),
         .alu_b_sel   (alu_b_sel),
         .imm_sel     (imm_sel),

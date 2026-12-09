@@ -21,13 +21,14 @@ the onboard LEDs, an 8x8 RGB LED matrix and (soon) a UART.
 | `top.sv` | FPGA pins and power-on reset | new |
 | `soc.sv` | Connects CPU, memory and peripherals; the address map lives here | new |
 | `core.sv` | The CPU = Project 1 `cpu.sv` without the memory | from Project 1 |
-| `control_unit.sv` | FSM; one new output `dmem_rden` (1 during a load) | Project 1 + 1 line |
-| `instruction_decoder.sv`, `program_counter.sv`, `instruction_register.sv`, `datapath.sv` | CPU parts | Project 1, unchanged |
-| `memory.sv` | Provided memory + LED PWM + millis/micros | provided, unchanged |
+| `control_unit.sv` | FSM; one new output `dmem_rden` (1 during a load) | Project 1, comments tidied |
+| `instruction_decoder.sv` | Instruction -> control signals | Project 1, shortened (unused outputs removed) |
+| `program_counter.sv`, `instruction_register.sv`, `datapath.sv` | CPU parts | Project 1, unchanged |
+| `memory.sv` | Memory + LED PWM + millis/micros | provided file, shortened from 463 to 212 lines, same behavior |
 | `timer.sv` | Programmable timer | new |
 | `gpio.sv` | Button input, 8 output pins | new |
 | `led_matrix.sv` | 64-pixel picture memory for the WS2812B matrix | new |
-| `controller.sv`, `ws2812b.sv` | WS2812B sender | from MP3, unchanged |
+| `controller.sv`, `ws2812b.sv` | WS2812B sender | from MP3 (unused frame counter removed) |
 | `uart.sv` | Serial port | **placeholder, David** |
 
 ## How to run
@@ -139,8 +140,8 @@ over are written as `.word 0`. The assembler output for `rv32i_test.s`,
 
 - Done: CPU split from memory, `dmem_rden`, address decoding, timer, GPIO,
   LED matrix, FPGA top level, assembler, programs, testbenches.
-  All simulations pass. The design builds for the FPGA: about 38% of the
-  logic, 22 of 30 RAM blocks, max frequency about 21 MHz (needs 12 MHz).
+  All simulations pass. The design builds for the FPGA: about 36% of the
+  logic, 22 of 30 RAM blocks, max frequency about 22 MHz (needs 12 MHz).
 - On the board: `matrix_demo.s` runs, and the button changes the color: the
   CPU, timer, LED matrix and button all work on the FPGA. The 8 GPIO output
   pins have not been checked (nothing is connected to them yet).
