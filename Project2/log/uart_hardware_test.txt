@@ -1,0 +1,20 @@
+Sent:     Hello
+Received: Hello
+PASS
+
+Sent:     CompArch2026
+Received: CompArch2026
+PASS
+
+Sent:     David and Murray Project 2
+Received: David and Murray Project 2
+PASS
+
+Sent:     12345678910
+Received: 12345678910
+PASS
+
+Sent:     This works!!!!!!!!!!!
+Received: This works!!!!!!!!!!!
+PASS
+
