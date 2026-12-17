@@ -1,0 +1,8 @@
+VCD info: dumpfile build/uart.vcd opened for output.
+PASS: Reset
+PASS: Transmission
+PASS: Reception
+PASS: CPU read
+PASS: Receive overrun
+ALL UART TESTS PASSED
+sim/tb_uart.sv:147: $finish called at 347254778 (1ps)
