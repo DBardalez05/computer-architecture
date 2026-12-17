@@ -1,0 +1,7 @@
+VCD info: dumpfile build/uart_echo.vcd opened for output.
+PASS: Sent 41, received 41
+PASS: Sent 00, received 00
+PASS: Sent a6, received a6
+PASS: Sent ff, received ff
+ALL CPU ECHO TESTS PASSED
+sim/tb_uart_echo.sv:105: $finish called at 718025853 (1ps)
